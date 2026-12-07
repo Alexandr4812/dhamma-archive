@@ -136,6 +136,22 @@ object Store {
         return list.size
     }
 
+    fun importNew(text: String): Int {
+        val list = parse(text)
+        val ids = all.map { it.id }.toMutableSet()
+        val titles = all.map { it.title }.toMutableSet()
+        var added = 0
+        for (s in list) {
+            if (s.id in ids || s.title in titles) continue
+            user.add(s)
+            ids.add(s.id)
+            titles.add(s.title)
+            added++
+        }
+        if (added > 0) save()
+        return added
+    }
+
     fun writeBackup(): String {
         val f = backupFile()
         f.writeText(dump())

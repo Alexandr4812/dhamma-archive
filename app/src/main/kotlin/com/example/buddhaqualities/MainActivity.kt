@@ -1069,11 +1069,18 @@ tr { page-break-inside:avoid; }
         content.addView(head.root)
         gap(12)
 
+        val hubBtn = ui.key("СКАЧАТЬ ШПАРГАЛКИ С GITHUB", VIOLET, true)
+        hubBtn.setOnClickListener {
+            startActivity(android.content.Intent(this, CatalogActivity::class.java))
+        }
+        content.addView(hubBtn)
+        gap(12)
+
         if (Store.myCount == 0) {
             val empty = ui.panel(AMBER)
             empty.body.addView(ui.mono("// ПОКА ПУСТО", 11f, AMBER, bold = true, spacing = 0.14f))
             gapIn(empty.body, 4)
-            empty.body.addView(ui.mono("Создайте раздел кнопкой «+ РАЗДЕЛ» на главном экране.", 12f, DIM))
+            empty.body.addView(ui.mono("Создайте раздел кнопкой «+ РАЗДЕЛ» или скачайте с GitHub.", 12f, DIM))
             content.addView(empty.root)
             gap(12)
         }
@@ -1245,7 +1252,7 @@ tr { page-break-inside:avoid; }
         gapIn(info.body, 4)
         info.body.addView(ui.mono("› На другом устройстве: ВСТАВИТЬ → ИМПОРТ +.", 12f, DIM))
         gapIn(info.body, 4)
-        info.body.addView(ui.mono("› Встроенные разделы в JSON не входят — они всегда в приложении.", 12f, DIM))
+        info.body.addView(ui.mono("› С GitHub: кнопка сверху — каталог готовых шпаргалок.", 12f, DIM))
         gapIn(info.body, 4)
         info.body.addView(ui.mono("› В диалоге печати есть пункт «Сохранить как PDF».", 12f, DIM))
         content.addView(info.root)
