@@ -24,5 +24,6 @@ Thumbs.db
 *.keystore
 *.jks
 !debug.keystore
-# IDE
-.si.json
+
+keystore.properties
+*.jks
