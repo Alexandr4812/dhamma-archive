@@ -1,0 +1,26 @@
+# сборка
+build/
+app/build/
+.gradle/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# студия
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# система
+.DS_Store
+Thumbs.db
+
+# ключи подписи — никогда в репозиторий
+*.keystore
+*.jks
+!debug.keystore
