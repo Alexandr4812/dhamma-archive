@@ -213,17 +213,6 @@ class CatalogActivity : Activity() {
             gap(12)
         }
 
-        val info = ui.panel(MAGENTA)
-        info.body.addView(ui.mono("// КАК ПОПОЛНИТЬ КАТАЛОГ", 10.5f, MAGENTA, bold = true, spacing = 0.14f))
-        gapIn(info.body, 4)
-        info.body.addView(ui.mono("› В приложении: ДАННЫЕ → ОТКРЫТЬ JSON → КОПИРОВАТЬ.", 12f, DIM))
-        gapIn(info.body, 4)
-        info.body.addView(ui.mono("› На GitHub: data/имя.json — вставить этот JSON.", 12f, DIM))
-        gapIn(info.body, 4)
-        info.body.addView(ui.mono("› В data/index.json добавить строку с file, title, note.", 12f, DIM))
-        gapIn(info.body, 4)
-        info.body.addView(ui.mono("› Повторное скачивание не создаёт дублей.", 12f, DIM))
-        content.addView(info.root)
     }
 
     private fun gap(h: Int) = ui.gapIn(content, h)
