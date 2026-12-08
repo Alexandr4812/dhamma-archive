@@ -1,3 +1,10 @@
+
+import java.io.FileInputStream
+import java.util.Properties
+
+val ksProps = Properties()
+val ksFile = rootProject.file("keystore.properties")
+if (ksFile.exists()) ksProps.load(FileInputStream(ksFile))
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
