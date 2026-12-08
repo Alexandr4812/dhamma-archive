@@ -30,6 +30,9 @@ import android.widget.Scroller
 import android.widget.TextView
 import android.widget.Toast
 import kotlin.random.Random
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
 
 class MainActivity : Activity() {
 
@@ -47,6 +50,10 @@ class MainActivity : Activity() {
         const val RAIN_DEFAULT = false
         const val PRINT_INK_KEY = "print_ink"
         const val PRINT_INK_DEFAULT = "mono"
+        const val REPEAT_INTERVAL_KEY = "repeat_interval"
+        const val REPEAT_ENABLED_KEY = "repeat_enabled"
+        const val DEFAULT_REPEAT_DAYS = 14
+        const val REPEAT_ENABLED_DEFAULT = true
         const val HUB_MOTTO = "Asajjhāyamalā  mantā, anuṭṭhānamalā gharā; Malaṃ vaṇṇassa kosajjaṃ, pamādo rakkhato malaṃ."
         const val HUB_MOTTO_RU = "«Неповторение — скверна для священных текстов; отсутствие ухода — скверна для дома; лень — скверна для красоты; беспечность — скверна для стража.» · Дхаммапада 241"
     }
@@ -86,6 +93,12 @@ class MainActivity : Activity() {
     private var dataOpen = -1
     private var dataText = ""
     private var dataBox: EditText? = null
+    
+    private var hubAnimated = false
+    private var lastHubReviewState = ""
+    private var repeatIntervalDays = DEFAULT_REPEAT_DAYS
+    private var repeatEnabled = REPEAT_ENABLED_DEFAULT
+    private var customDaysInput: EditText? = null
 
     private lateinit var rain: MatrixRain
     private lateinit var headerBack: TextView
@@ -94,13 +107,14 @@ class MainActivity : Activity() {
     private lateinit var scroller: ScrollView
     private lateinit var content: LinearLayout
 
-    // ============================================================
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.init(this)
         val prefs = getSharedPreferences("navaguna", MODE_PRIVATE)
         rainOn = prefs.getBoolean(RAIN_KEY, RAIN_DEFAULT)
         printMono = prefs.getString(PRINT_INK_KEY, PRINT_INK_DEFAULT) != "color"
+        repeatIntervalDays = prefs.getInt(REPEAT_INTERVAL_KEY, DEFAULT_REPEAT_DAYS)
+        repeatEnabled = prefs.getBoolean(REPEAT_ENABLED_KEY, REPEAT_ENABLED_DEFAULT)
 
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -194,9 +208,6 @@ class MainActivity : Activity() {
         timer.removeCallbacksAndMessages(null)
     }
 
-    // ============================================================
-    //  НАВИГАЦИЯ
-    // ============================================================
     private fun current(): Screen = stack[stack.size - 1]
     private fun sheetOf(s: Screen): Sheet = SHEETS[s.sheet.coerceIn(0, SHEETS.size - 1)]
 
@@ -305,9 +316,6 @@ class MainActivity : Activity() {
             ui.stroke(ui.withAlpha(c, 110), Color.TRANSPARENT, 3f), null)
     }
 
-    // ============================================================
-    //  ПЕЧАТЬ / PDF · всегда белый фон
-    // ============================================================
     private fun togglePrintInk() {
         printMono = !printMono
         getSharedPreferences("navaguna", MODE_PRIVATE).edit()
@@ -469,15 +477,15 @@ tr { page-break-inside:avoid; }
         return sb.toString()
     }
 
-    // ============================================================
-    //  ОТРИСОВКА
-    // ============================================================
     private fun render() {
         commit()
         timer.removeCallbacksAndMessages(null)
         val s = current()
+        val savedScroll = scroller.scrollY
         content.removeAllViews()
 
+        if (s.kind != HUB) hubAnimated = false
+        
         when (s.kind) {
             SHEET -> renderSheet(s)
             TABLE -> renderTable(s)
@@ -501,15 +509,10 @@ tr { page-break-inside:avoid; }
             else -> "DHAMMA ARCHIVE // РАЗДЕЛЫ"
         }
 
-        content.alpha = 0f
-        content.translationY = ui.dp(8).toFloat()
-        content.animate().alpha(1f).translationY(0f).setDuration(180).start()
-
-        val y = s.scrollY
+        val y = if (savedScroll > 0) savedScroll else s.scrollY
         scroller.post { scroller.scrollTo(0, y) }
     }
 
-    // ---------- ГЛАВНОЕ МЕНЮ ----------
     private fun renderHub() {
         var tables = 0
         var rows = 0
@@ -517,6 +520,15 @@ tr { page-break-inside:avoid; }
             tables += sh.tables.size
             for (t in sh.tables) rows += t.rows.size
         }
+
+        var reviewedCount = 0
+        for (i in SHEETS.indices) if (isReviewed(i)) reviewedCount++
+
+        val currentReviewState = SHEETS.indices.joinToString(",") { if (isReviewed(it)) "1" else "0" }
+        lastHubReviewState = currentReviewState
+
+        val shouldAnimate = !hubAnimated
+        if (shouldAnimate) hubAnimated = true
 
         val hero = ui.panel(NEON)
         hero.body.addView(ui.mono("// ТЕРМИНАЛ ПАМЯТИ · OFFLINE", 10.5f, CYAN, spacing = 0.16f))
@@ -533,11 +545,19 @@ tr { page-break-inside:avoid; }
             LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(6) })
         chips.addView(ui.chip("ТАБЛИЦ $tables", CYAN),
             LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(6) })
-        chips.addView(ui.chip("СТРОК $rows", MAGENTA), LinearLayout.LayoutParams(WC, WC))
+        chips.addView(ui.chip("СТРОК $rows", MAGENTA),
+            LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(6) })
+        chips.addView(ui.chip("ПОВТОРЕНО $reviewedCount / " + SHEETS.size, NEON),
+            LinearLayout.LayoutParams(WC, WC))
         hero.body.addView(chips)
         content.addView(hero.root)
         gap(12)
-        typeInto(motto, HUB_MOTTO)
+        
+        if (shouldAnimate) {
+            typeInto(motto, HUB_MOTTO)
+        } else {
+            motto.text = HUB_MOTTO
+        }
 
         val tools = ui.row()
         val add = ui.key("+ РАЗДЕЛ", NEON, true)
@@ -547,6 +567,126 @@ tr { page-break-inside:avoid; }
         tools.addView(add, LinearLayout.LayoutParams(0, WC, 1f).apply { rightMargin = ui.dp(6) })
         tools.addView(data, LinearLayout.LayoutParams(0, WC, 1f).apply { leftMargin = ui.dp(6) })
         content.addView(tools)
+        gap(8)
+
+        val resetAll = ui.key("СБРОСИТЬ ВСЕ ОТМЕТКИ", DIM, false)
+        resetAll.setOnClickListener {
+            if (reviewedCount == 0) { toast("Нет отметок"); return@setOnClickListener }
+            confirm("Сбросить все отметки о повторении?") {
+                val prefs = getSharedPreferences("navaguna", MODE_PRIVATE)
+                val edit = prefs.edit()
+                for (i in SHEETS.indices) {
+                    edit.remove("reviewed_$i")
+                    edit.remove("reviewed_time_$i")
+                }
+                edit.apply()
+                current().scrollY = scroller.scrollY
+                render()
+            }
+        }
+        content.addView(resetAll)
+        gap(14)
+
+        val intervalPanel = ui.panel(CYAN)
+        intervalPanel.body.addView(ui.mono("// ИНТЕРВАЛ ПОВТОРЕНИЯ", 11f, CYAN, bold = true, spacing = 0.12f))
+        gapIn(intervalPanel.body, 6)
+        
+        val toggleRow = ui.row()
+        val toggleLabel = ui.mono("Автоматическое снятие галочек", 10f, DIM)
+        val toggleBtn = TextView(this).apply {
+            text = if (repeatEnabled) "☑ ВКЛ" else "☐ ВЫКЛ"
+            textSize = 11f
+            setTextColor(if (repeatEnabled) NEON else DIM)
+            setShadowLayer(ui.dp(3).toFloat(), 0f, 0f, if (repeatEnabled) NEON else Color.TRANSPARENT)
+            gravity = Gravity.CENTER
+            typeface = Typeface.MONOSPACE
+            setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(4))
+            background = RippleDrawable(ColorStateList.valueOf(ui.withAlpha(NEON, 70)),
+                ui.stroke(if (repeatEnabled) NEON else DIM, Color.TRANSPARENT, 3f), null)
+            setOnClickListener {
+                repeatEnabled = !repeatEnabled
+                getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+                    .putBoolean(REPEAT_ENABLED_KEY, repeatEnabled)
+                    .apply()
+                render()
+            }
+        }
+        toggleRow.addView(toggleLabel, LinearLayout.LayoutParams(0, WC, 1f))
+        toggleRow.addView(toggleBtn, LinearLayout.LayoutParams(WC, WC))
+        intervalPanel.body.addView(toggleRow)
+        
+        if (repeatEnabled) {
+            gapIn(intervalPanel.body, 8)
+            intervalPanel.body.addView(ui.mono(
+                "Галочка снимется автоматически через выбранный срок.",
+                10f, DIM))
+            gapIn(intervalPanel.body, 8)
+
+            val intervalRow = ui.row()
+            intArrayOf(7, 14, 30).forEach { days ->
+                val btn = ui.miniKey(
+                    "$days дн",
+                    if (repeatIntervalDays == days) NEON else CYAN
+                )
+                btn.setOnClickListener {
+                    repeatIntervalDays = days
+                    getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+                        .putInt(REPEAT_INTERVAL_KEY, days)
+                        .apply()
+                    render()
+                }
+                intervalRow.addView(btn, LinearLayout.LayoutParams(0, WC, 1f).apply {
+                    rightMargin = ui.dp(4)
+                })
+            }
+            
+            val customRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val customLabel = ui.mono("СВОЙ:", 10f, DIM)
+            val customInput = ui.input(
+                if (repeatIntervalDays !in intArrayOf(7, 14, 30)) repeatIntervalDays.toString() else "",
+                "дни",
+                1
+            ).apply {
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                layoutParams = LinearLayout.LayoutParams(0, WC, 1f).apply {
+                    leftMargin = ui.dp(6)
+                    rightMargin = ui.dp(6)
+                }
+            }
+            customDaysInput = customInput
+            val customBtn = ui.miniKey("OK", NEON)
+            customBtn.setOnClickListener {
+                val days = customInput.text.toString().toIntOrNull()
+                if (days != null && days > 0) {
+                    repeatIntervalDays = days
+                    getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+                        .putInt(REPEAT_INTERVAL_KEY, days)
+                        .apply()
+                    render()
+                } else {
+                    toast("Введите число больше 0")
+                }
+            }
+            customRow.addView(customLabel)
+            customRow.addView(customInput)
+            customRow.addView(customBtn)
+            
+            val container = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            container.addView(intervalRow)
+            gapIn(container, 6)
+            container.addView(customRow)
+            intervalPanel.body.addView(container)
+            
+            gapIn(intervalPanel.body, 8)
+            intervalPanel.body.addView(ui.mono("Сейчас: $repeatIntervalDays дней", 10f, DIM))
+        }
+        
+        content.addView(intervalPanel.root)
         gap(14)
 
         content.addView(ui.mono("// ВЫБЕРИТЕ РАЗДЕЛ", 10.5f, DIM, spacing = 0.18f))
@@ -554,18 +694,60 @@ tr { page-break-inside:avoid; }
 
         for (i in SHEETS.indices) {
             val sh = SHEETS[i]
+            val reviewed = isReviewed(i)
             val p = ui.panel(sh.accent, clickable = true)
+
             val top = ui.row()
-            top.addView(ui.mono("[" + ui.pad2(i + 1) + "]", 12f, sh.accent, bold = true),
+            val numColor = if (reviewed) NEON else sh.accent
+            top.addView(ui.mono("[" + ui.pad2(i + 1) + "]", 12f, numColor, bold = true),
                 LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(8) })
-            top.addView(ui.neon(sh.title, 16f, TEXT, sh.accent), LinearLayout.LayoutParams(0, WC, 1f))
-            top.addView(ui.mono("▶", 12f, sh.accent), LinearLayout.LayoutParams(WC, WC))
+            top.addView(ui.neon(sh.title, 16f, if (reviewed) NEON else TEXT,
+                if (reviewed) NEON else sh.accent), LinearLayout.LayoutParams(0, WC, 1f))
+
+            val toggle = TextView(this).apply {
+                text = if (reviewed) "☑" else "☐"
+                textSize = 22f
+                setTextColor(if (reviewed) NEON else ui.withAlpha(sh.accent, 200))
+                setShadowLayer(ui.dp(4).toFloat(), 0f, 0f,
+                    if (reviewed) NEON else Color.TRANSPARENT)
+                gravity = Gravity.CENTER
+                setPadding(ui.dp(6), 0, ui.dp(2), 0)
+                setOnClickListener {
+                    if (isReviewed(i)) {
+                        getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+                            .putBoolean("reviewed_$i", false)
+                            .remove("reviewed_time_$i")
+                            .apply()
+                    } else {
+                        markReviewed(i)
+                    }
+                    current().scrollY = scroller.scrollY
+                    render()
+                }
+            }
+            top.addView(toggle, LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(6) })
+            top.addView(ui.mono("", 12f, if (reviewed) NEON else sh.accent),
+                LinearLayout.LayoutParams(WC, WC))
             p.body.addView(top)
-            if (sh.subtitle.isNotEmpty()) p.body.addView(ui.mono(sh.subtitle, 11.5f, DIM))
+
+            if (sh.subtitle.isNotEmpty()) {
+                p.body.addView(ui.mono(sh.subtitle, 11.5f,
+                    if (reviewed) ui.withAlpha(NEON, 200) else DIM))
+            }
+            
+            val reviewedTime = getSharedPreferences("navaguna", MODE_PRIVATE)
+                .getLong("reviewed_time_$i", 0L)
+            val timeInfo = if (reviewed && reviewedTime > 0 && repeatEnabled) {
+                val daysAgo = ((System.currentTimeMillis() - reviewedTime) / (1000 * 60 * 60 * 24)).toInt()
+                " · $daysAgo дн. назад"
+            } else ""
+            
             p.body.addView(ui.mono(
                 (if (Store.isMine(i)) "МОЙ · " else "") + sh.tag +
-                    " · ТАБЛИЦ " + sh.tables.size + " · СТРОК " + rowsIn(sh),
-                10f, ui.withAlpha(sh.accent, 200), spacing = 0.12f))
+                    " · ТАБЛИЦ " + sh.tables.size + " · СТРОК " + rowsIn(sh) +
+                    (if (reviewed) " · ✓ ПОВТОРЕНО$timeInfo" else ""),
+                10f, if (reviewed) ui.withAlpha(NEON, 220) else ui.withAlpha(sh.accent, 200),
+                spacing = 0.12f))
             p.root.setOnClickListener { push(Screen(SHEET, i)) }
             content.addView(p.root)
             gap(8)
@@ -575,6 +757,8 @@ tr { page-break-inside:avoid; }
         val info = ui.panel(CYAN)
         info.body.addView(ui.mono("// ХРАНИЛИЩЕ", 11f, CYAN, bold = true, spacing = 0.14f))
         gapIn(info.body, 6)
+        info.body.addView(ui.mono("› «☐ / ☑» — отметить раздел как повторённый.", 12f, DIM))
+        gapIn(info.body, 4)
         info.body.addView(ui.mono("› «+ РАЗДЕЛ» — новая шпаргалка.", 12f, DIM))
         gapIn(info.body, 4)
         info.body.addView(ui.mono("› «ДАННЫЕ» — JSON по разделам, обмен и печать.", 12f, DIM))
@@ -585,7 +769,6 @@ tr { page-break-inside:avoid; }
         content.addView(info.root)
     }
 
-    // ---------- РАЗДЕЛ ----------
     private fun renderSheet(s: Screen) {
         val sh = sheetOf(s)
 
@@ -641,7 +824,7 @@ tr { page-break-inside:avoid; }
                 LinearLayout.LayoutParams(WC, WC).apply { rightMargin = ui.dp(8) })
             top.addView(ui.mono(ui.cleanTitle(t.title), 14.5f, TEXT, bold = true),
                 LinearLayout.LayoutParams(0, WC, 1f))
-            top.addView(ui.mono("▶", 12f, accent), LinearLayout.LayoutParams(WC, WC))
+            top.addView(ui.mono("", 12f, accent), LinearLayout.LayoutParams(WC, WC))
             p.body.addView(top)
             if (t.source.isNotEmpty()) p.body.addView(ui.mono(t.source, 11f, DIM))
             p.body.addView(ui.mono("ЗАПИСЕЙ " + t.rows.size, 10f, ui.withAlpha(accent, 200), spacing = 0.14f))
@@ -662,7 +845,6 @@ tr { page-break-inside:avoid; }
         }
     }
 
-    // ---------- ТАБЛИЦА ----------
     private fun renderTable(s: Screen) {
         val sh = sheetOf(s)
         if (s.table !in sh.tables.indices) { goBack(); return }
@@ -715,7 +897,6 @@ tr { page-break-inside:avoid; }
         return p.root
     }
 
-    // ---------- ПОВТОРЕНИЕ ----------
     private fun startQuiz(sheet: Int, table: Int, count: Int) {
         val rows = SHEETS[sheet].tables[table].rows
         if (rows.isEmpty()) { toast("В таблице пока нет записей"); return }
@@ -801,9 +982,6 @@ tr { page-break-inside:avoid; }
         content.addView(back)
     }
 
-    // ============================================================
-    //  РЕДАКТОР РАЗДЕЛА
-    // ============================================================
     private fun renderEditSheet(s: Screen) {
         if (!Store.isMine(s.sheet)) { goHome(); return }
         val idx = s.sheet
@@ -908,9 +1086,6 @@ tr { page-break-inside:avoid; }
         content.addView(delSheet)
     }
 
-    // ============================================================
-    //  РЕДАКТОР ТАБЛИЦЫ
-    // ============================================================
     private fun renderEditTable(s: Screen) {
         if (!Store.isMine(s.sheet)) { goHome(); return }
         val sh = SHEETS[s.sheet]
@@ -1063,7 +1238,7 @@ tr { page-break-inside:avoid; }
         head.body.addView(ui.mono("// МОИ РАЗДЕЛЫ · " + Store.myCount, 10.5f, CYAN, spacing = 0.16f))
         gapIn(head.body, 6)
         head.body.addView(ui.mono("› «ОТКРЫТЬ JSON» — текст только этого раздела.", 12f, DIM))
-        head.body.addView(ui.mono("› Окна JSON листаются внутри себя.", 12f, DIM))
+        head.body.addView(ui.mono("", 12f, DIM))
         head.body.addView(ui.mono("Файл резервной копии:", 11f, DIM))
         head.body.addView(ui.mono(Store.backupFile().absolutePath, 10f, ui.withAlpha(NEON, 200)))
         content.addView(head.root)
@@ -1291,6 +1466,53 @@ tr { page-break-inside:avoid; }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
 
+    private fun isReviewed(sheetIndex: Int): Boolean {
+        val prefs = getSharedPreferences("navaguna", MODE_PRIVATE)
+        val reviewed = prefs.getBoolean("reviewed_$sheetIndex", false)
+        if (!reviewed) return false
+
+        if (isReviewExpired(sheetIndex)) {
+            prefs.edit()
+                .putBoolean("reviewed_$sheetIndex", false)
+                .remove("reviewed_time_$sheetIndex")
+                .apply()
+            return false
+        }
+
+        return true
+    }
+
+    private fun setReviewed(sheetIndex: Int, value: Boolean) {
+        if (value) {
+            markReviewed(sheetIndex)
+        } else {
+            getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+                .putBoolean("reviewed_$sheetIndex", false)
+                .remove("reviewed_time_$sheetIndex")
+                .apply()
+        }
+    }
+
+    private fun markReviewed(sheetIndex: Int) {
+        getSharedPreferences("navaguna", MODE_PRIVATE).edit()
+            .putBoolean("reviewed_$sheetIndex", true)
+            .putLong("reviewed_time_$sheetIndex", System.currentTimeMillis())
+            .apply()
+    }
+
+    private fun isReviewExpired(sheetIndex: Int): Boolean {
+        if (!repeatEnabled) return false
+        val prefs = getSharedPreferences("navaguna", MODE_PRIVATE)
+        val reviewed = prefs.getBoolean("reviewed_$sheetIndex", false)
+        if (!reviewed) return false
+
+        val reviewedTime = prefs.getLong("reviewed_time_$sheetIndex", 0L)
+        val now = System.currentTimeMillis()
+        val daysSince = (now - reviewedTime) / (1000 * 60 * 60 * 24)
+
+        return daysSince >= repeatIntervalDays
+    }
+
     private fun copyText(text: String) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("dhamma-sheets", text))
@@ -1317,11 +1539,19 @@ tr { page-break-inside:avoid; }
 
     private fun typeInto(tv: TextView, full: String) {
         var i = 0
+        val cursor = "█"
         val r = object : Runnable {
             override fun run() {
                 i++
-                tv.text = full.substring(0, i.coerceAtMost(full.length)) + "▌"
-                if (i < full.length) timer.postDelayed(this, 26) else blink(tv, full)
+                val shown = full.substring(0, i.coerceAtMost(full.length))
+                val sb = SpannableStringBuilder(shown).append(cursor)
+                sb.setSpan(
+                    ForegroundColorSpan(NEON),
+                    shown.length, shown.length + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                tv.text = sb
+                if (i < full.length) timer.postDelayed(this, 10) else blink(tv, full)
             }
         }
         timer.postDelayed(r, 220)
@@ -1329,10 +1559,17 @@ tr { page-break-inside:avoid; }
 
     private fun blink(tv: TextView, base: String) {
         var on = true
+        val cursor = "█"
         val r = object : Runnable {
             override fun run() {
                 on = !on
-                tv.text = if (on) "$base▌" else base
+                val sb = SpannableStringBuilder(base).append(cursor)
+                sb.setSpan(
+                    ForegroundColorSpan(if (on) NEON else Color.TRANSPARENT),
+                    base.length, base.length + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                tv.text = sb
                 timer.postDelayed(this, 520)
             }
         }
