@@ -11,10 +11,14 @@
       "note": ""
     },
     {
-      "file": "steps-dhammadesana.json"
-      "file": "upadana.json",
+      "file": "steps-dhammadesana.json",
       "title": "Поэтапная дхаммадесана",
       "note": ""
-      }
+      },
+    {
+      "file": "three-tipes-chetana.json",
+      "title": "Три типа четаны",
+      "note": ""
+    }
   ]
 }
