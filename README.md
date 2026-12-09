@@ -22,7 +22,7 @@
 
 ## Сборка
 
-- Код писался и Собиралось и в Android-IDE на смартфоне), Kotlin Compiler Offline.
+- Код писался и собиралось в Android-IDE на смартфоне), "Kotlin Compiler Offline".
 - Внешних библиотек нет — только Android SDK; достаточно `minSdk 21`.
 - Интерфейс построен программно (`Activity`, без XML-разметки и androidx).
 - Печать: `PrintManager` + `WebView`. Разрешение `INTERNET` — только для каталога.
