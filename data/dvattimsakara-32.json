@@ -1,0 +1,275 @@
+{
+  "sheets": [
+    {
+      "id": "user-dvattimsakara-32",
+      "title": "32 части тела: 20 Земли · 12 Воды",
+      "subtitle": "",
+      "tag": "МОЙ РАЗДЕЛ",
+      "accent": "#FF00FF9C",
+      "formula": "",
+      "tables": [
+        {
+          "title": "1. Пятёрка кожи (Taca-pañcaka)",
+          "source": "I. 20 частей с преобладанием элемента Земли (Pathavī-dhātu)",
+          "rows": [
+            {
+              "no": "1",
+              "pali": "Kesā",
+              "rus": "Волосы на голове",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "2",
+              "pali": "Lomā",
+              "rus": "Волосы на теле (шерсть)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "3",
+              "pali": "Nakhā",
+              "rus": "Ногти",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "4",
+              "pali": "Dantā",
+              "rus": "Зубы",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "5",
+              "pali": "Taco",
+              "rus": "Кожа",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            }
+          ]
+        },
+        {
+          "title": "2. Пятёрка почек (Vakka-pañcaka)",
+          "source": "I. 20 частей с преобладанием элемента Земли (Pathavī-dhātu)",
+          "rows": [
+            {
+              "no": "6",
+              "pali": "Maṃsaṃ",
+              "rus": "Плоть (мышцы / мясо)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "7",
+              "pali": "Nhāru",
+              "rus": "Сухожилия (связки)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "8",
+              "pali": "Aṭṭhi",
+              "rus": "Кости",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "9",
+              "pali": "Aṭṭhimiñjaṃ",
+              "rus": "Костный мозг",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "10",
+              "pali": "Vakkaṃ",
+              "rus": "Почки",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            }
+          ]
+        },
+        {
+          "title": "3. Пятёрка лёгких (Papphāsa-pañcaka)",
+          "source": "I. 20 частей с преобладанием элемента Земли (Pathavī-dhātu)",
+          "rows": [
+            {
+              "no": "11",
+              "pali": "Hadayaṃ",
+              "rus": "Сердце",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "12",
+              "pali": "Yakanaṃ",
+              "rus": "Печень",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "13",
+              "pali": "Kilomakaṃ",
+              "rus": "Плевра (диафрагма / соединительная оболочка)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "14",
+              "pali": "Pihakaṃ",
+              "rus": "Селезёнка",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "15",
+              "pali": "Papphāsaṃ",
+              "rus": "Лёгкие",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            }
+          ]
+        },
+        {
+          "title": "4. Пятёрка мозга / кишечника (Matthaluṅga-pañcaka)",
+          "source": "I. 20 частей с преобладанием элемента Земли (Pathavī-dhātu)",
+          "rows": [
+            {
+              "no": "16",
+              "pali": "Antaṃ",
+              "rus": "Кишечник (кишки)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "17",
+              "pali": "Antaguṇaṃ",
+              "rus": "Брыжейка (шнур кишечника)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "18",
+              "pali": "Udariyaṃ",
+              "rus": "Содержимое желудка (непереваренная пища)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 1 причина — Температура / Уту (Utuja)."
+            },
+            {
+              "no": "19",
+              "pali": "Karīsaṃ",
+              "rus": "Кал (экскременты)",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 1 причина — Температура / Уту (Utuja)."
+            },
+            {
+              "no": "20",
+              "pali": "Matthaluṅgaṃ",
+              "rus": "Головной мозг",
+              "mean": "Махабхута: Земля (Pathavī-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            }
+          ]
+        },
+        {
+          "title": "5. Шестёрка жира (Meda-chakka)",
+          "source": "II. 12 частей с преобладанием элемента Воды (Āpo-dhātu)",
+          "rows": [
+            {
+              "no": "21",
+              "pali": "Pittaṃ",
+              "rus": "Желчь",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "22",
+              "pali": "Semhaṃ",
+              "rus": "Слизь (мокрота)",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "23",
+              "pali": "Pubbo",
+              "rus": "Гной",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 1 причина — Температура / Уту (Utuja)."
+            },
+            {
+              "no": "24",
+              "pali": "Lohitaṃ",
+              "rus": "Кровь",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "25",
+              "pali": "Sedo",
+              "rus": "Пот",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 2 причины — Сознание и Температура (Cittaja + Utuja)."
+            },
+            {
+              "no": "26",
+              "pali": "Medo",
+              "rus": "Жир (плотный жир)",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            }
+          ]
+        },
+        {
+          "title": "6. Шестёрка мочи (Mutta-chakka)",
+          "source": "II. 12 частей с преобладанием элемента Воды (Āpo-dhātu)",
+          "rows": [
+            {
+              "no": "27",
+              "pali": "Assu",
+              "rus": "Слёзы",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 2 причины — Сознание и Температура (Cittaja + Utuja)."
+            },
+            {
+              "no": "28",
+              "pali": "Vasā",
+              "rus": "Кожное сало (жидкий жир)",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "29",
+              "pali": "Kheḷo",
+              "rus": "Слюна",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 2 причины — Сознание и Температура (Cittaja + Utuja)."
+            },
+            {
+              "no": "30",
+              "pali": "Siṅghāṇikā",
+              "rus": "Сопли (выделения из носа)",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 2 причины — Сознание и Температура (Cittaja + Utuja)."
+            },
+            {
+              "no": "31",
+              "pali": "Lasikā",
+              "rus": "Суставная (синовиальная) жидкость",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 4 причины (Kamma, Citta, Utu, Āhāra)."
+            },
+            {
+              "no": "32",
+              "pali": "Muttaṃ",
+              "rus": "Моча",
+              "mean": "Махабхута: Вода (Āpo-dhātu).",
+              "note": "Причина: 1 причина — Температура / Уту (Utuja)."
+            }
+          ]
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
